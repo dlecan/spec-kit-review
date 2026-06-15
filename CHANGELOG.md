@@ -5,6 +5,20 @@ All notable changes to this extension will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Data-driven aspect discovery: `/speckit.review.run` now derives the set of review aspects from `provides.commands` in `extension.yml` (every `speckit.review.<aspect>` except `run`), so new aspects are picked up without editing `commands/run.md`
+- Declarative per-aspect triggering via a `review_aspect` frontmatter block in each `commands/<aspect>.md` (`name`, `enabled_by_default`, `triggers.always`, `triggers.globs`)
+- Deterministic glob matching in `detect-changed-files` (bash and PowerShell) via a repeatable `--match <aspect>:<glob>` / `-Match` flag, returning an `applicable_aspects` map in `--json` output; covered by new BATS and Pester tests
+- Documentation for adding a custom review aspect and for the open-map aspect toggles (README, `config-template.yml`)
+
+### Changed
+
+- `agents:` config map is now an **open map**: any `<aspect>: bool` key is accepted, unknown keys are tolerated, and an omitted aspect falls back to its frontmatter `enabled_by_default`
+- `defaults.agents` in `extension.yml` is now indicative documentation only; it is no longer the authority for the aspect enum or default enablement
+
 ## [1.0.1] - 2026-04-04
 
 ### Fixed

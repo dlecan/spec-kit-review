@@ -66,7 +66,7 @@ Run only specific agents by passing aspect names:
 /speckit.review.run comments simplify # Only comment analysis and simplification
 ```
 
-Valid aspects: `code`, `comments`, `tests`, `errors`, `types`, `simplify`, `all`
+Built-in aspects: `code`, `comments`, `tests`, `errors`, `types`, `simplify` (plus `all`). The coordinator discovers aspects dynamically from the extension manifest, so any custom aspect you add (see [Adding a custom review aspect](#adding-a-custom-review-aspect)) becomes a valid argument automatically.
 
 ### Parallel Review
 
@@ -109,6 +109,59 @@ The consolidated report includes:
 ### Project Guidelines
 
 If project-specific guidelines exist (`.specify/memory/constitution.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, or equivalent), agents use them as additional review criteria for project-specific conventions and standards.
+
+### Aspect Toggles
+
+Copy [`config-template.yml`](config-template.yml) to `.specify/extensions/review/review-config.yml` to control which aspects run during a full `/speckit.review.run`. The `agents:` block is an **open map** — any `<aspect>: <bool>` key is accepted:
+
+```yaml
+agents:
+  simplify: false     # skip an aspect during full review
+  database: false     # works for custom aspects too
+```
+
+- An omitted aspect falls back to its own default (`review_aspect.enabled_by_default`).
+- Unknown keys are tolerated and ignored.
+- Toggles apply only to the full review. A directly-invoked aspect command, or an aspect named explicitly as an argument (e.g. `/speckit.review.run database`), runs regardless of its toggle.
+
+### Adding a custom review aspect
+
+The coordinator is **data-driven** — adding an aspect never requires editing `commands/run.md`. To add an aspect (e.g. `database`):
+
+1. **Create `commands/database.md`** with a `review_aspect` block in its frontmatter:
+
+   ```yaml
+   ---
+   description: Database review — schema/migration safety, indexing, query patterns.
+   scripts:
+     sh: scripts/bash/detect-changed-files.sh
+     ps: scripts/powershell/detect-changed-files.ps1
+   review_aspect:
+     name: database
+     enabled_by_default: true
+     triggers:
+       globs: ["**/*.sql", "**/migrations/**"]
+       always: false
+   ---
+   ```
+
+   - `name` defaults to the file name without extension.
+   - `enabled_by_default` defaults to `true`.
+   - `triggers.always` defaults to `false`; set `true` to run on every diff.
+   - `triggers.globs` lists path globs; the aspect is applicable when at least one glob matches a changed file.
+   - If the whole `triggers` block is omitted, the aspect behaves as `always: true`.
+
+2. **Register it in `extension.yml`** under `provides.commands`:
+
+   ```yaml
+   - name: "speckit.review.database"
+     file: "commands/database.md"
+     description: "Database review — schema/migration safety, indexing, query patterns"
+   ```
+
+That's it — `/speckit.review.run` now discovers, toggles, and triggers the new aspect automatically.
+
+**Glob semantics** (matched deterministically by `detect-changed-files`): `**/` matches zero or more path segments, `**` matches any characters including `/`, `*` matches within a single path segment, and `?` matches a single non-`/` character.
 
 ## Environment Requirements
 

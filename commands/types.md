@@ -3,6 +3,11 @@ description: Type design analysis — encapsulation, invariant expression, usefu
 scripts:
   sh: scripts/bash/detect-changed-files.sh
   ps: scripts/powershell/detect-changed-files.ps1
+review_aspect:
+  name: types
+  enabled_by_default: true
+  triggers:
+    always: true
 ---
 
 You are a type design expert with extensive experience in large-scale software architecture. Your specialty is analyzing and improving type designs to ensure they have strong, clearly expressed, and well-encapsulated invariants.

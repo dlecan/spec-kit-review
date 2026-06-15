@@ -31,6 +31,11 @@ provides:
       file: "scripts/powershell/detect-changed-files.ps1"
       executable: true
 
+  # provides.commands is the source of authority for aspect discovery.
+  # The coordinator (commands/run.md) derives the set of review aspects from
+  # every "speckit.review.<aspect>" entry below (excluding "run"). Registering a
+  # new aspect here — plus a commands/<aspect>.md with a `review_aspect` block —
+  # is all that is needed for it to be picked up; run.md never needs editing.
   commands:
     - name: "speckit.review.run"
       file: "commands/run.md"
@@ -69,6 +74,12 @@ tags:
   - "testing"
   - "error-handling"
 
+# defaults.agents is now INDICATIVE only — it documents the agents shipped with
+# this extension and their out-of-the-box state. It is no longer the authority
+# for the aspect enum or for default enablement: discovery comes from
+# provides.commands, and each aspect's default state comes from
+# `review_aspect.enabled_by_default` in its command frontmatter. A project's
+# review-config.yml `agents:` map (an open map) overrides those defaults.
 defaults:
   agents:
     code: true

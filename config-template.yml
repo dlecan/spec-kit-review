@@ -4,10 +4,24 @@
 # and adjust settings as needed. All settings are optional — defaults apply
 # when omitted.
 
-# ── Agent Toggles ─────────────────────────────────────────────────────
-# Control which agents run during a full review (speckit.review.run).
-# Set to false to skip an agent. Direct agent commands (e.g.,
-# speckit.review.errors) always run regardless of this setting.
+# ── Agent Toggles (open map) ──────────────────────────────────────────
+# Control which review aspects run during a full review (speckit.review.run).
+#
+# This is an OPEN MAP: any `<aspect>: <bool>` key is accepted, where <aspect>
+# is the last segment of a registered `speckit.review.<aspect>` command.
+#   • Set an aspect to `false` to skip it during a full review.
+#   • Set it to `true` to force it on.
+#   • OMIT an aspect entirely to fall back to that aspect's own default
+#     (`review_aspect.enabled_by_default` in its command frontmatter).
+#   • Unknown keys (no matching aspect) are tolerated and ignored.
+#
+# Toggles only affect speckit.review.run. Direct aspect commands (e.g.
+# speckit.review.errors) always run regardless of this setting, and an aspect
+# requested explicitly as an argument (e.g. `speckit.review.run database`)
+# overrides its toggle here.
+#
+# The keys below mirror the aspects shipped with the extension. Add your own
+# (e.g. `database: false`) as you register new aspects.
 agents:
   code: true
   comments: true
@@ -15,3 +29,4 @@ agents:
   errors: true
   types: true
   simplify: true
+  # database: false   # example: skip a custom glob-scoped aspect
