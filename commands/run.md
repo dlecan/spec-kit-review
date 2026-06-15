@@ -13,11 +13,25 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
 ## Review Workflow:
 
-1. **Load Configuration**
-   - Read the project config file at `.specify/extensions/review/review-config.yml` (if it exists).
-   - If the file does not exist, fall back to the `defaults.agents` section in the extension's `extension.yml`.
-   - Extract the `agents` map — each key (`code`, `comments`, `tests`, `errors`, `types`, `simplify`) is a boolean toggle.
-   - Agents set to `false` **MUST** be excluded from this run. Do not launch them.
+1. **Load Configuration & Discover Aspects**
+
+   This step is **data-driven** — never hardcode the list of aspects. Build it at runtime:
+
+   - **Discover aspects** from the extension manifest `extension.yml`:
+     - Read `provides.commands` and keep every command whose `name` matches `speckit.review.<aspect>`, **excluding** `speckit.review.run` itself.
+     - The aspect identifier is the last dotted segment of the command name (e.g. `speckit.review.database` → `database`).
+     - `extension.yml` is the **source of authority**: a command must be registered there to be discoverable/invocable.
+   - **Read each aspect's trigger metadata** from the `review_aspect` block in the frontmatter of its command file (the `file` referenced in the manifest, e.g. `commands/<aspect>.md`). Apply these defaults for any missing field:
+     - `name` → defaults to the command file name without extension.
+     - `enabled_by_default` → defaults to `true`.
+     - `triggers.always` → defaults to `false`.
+     - `triggers.globs` → defaults to an empty list.
+     - **If the entire `triggers` block is absent**, treat the aspect as `always: true` (preserves the historical "run all" behavior).
+   - **Load the config toggle map**: read `.specify/extensions/review/review-config.yml` (if it exists) and extract its `agents:` map. This is an **open map** — any `<aspect>: <bool>` key is accepted, and keys that don't correspond to a discovered aspect are tolerated and ignored.
+   - **Determine effective enablement** for each discovered aspect:
+     - If the config `agents` map has a key for the aspect, use that boolean.
+     - Otherwise, use the aspect's `enabled_by_default` from its frontmatter.
+   - Aspects whose effective enablement is `false` **MUST** be excluded from this run (unless explicitly requested as an argument — see step 2). Do not launch them.
 
 2. **Determine Review Scope**
    - Parse arguments to see if user requested specific review aspects.
@@ -26,13 +40,11 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
 3. **Available Review Aspects:**
 
-   - **comments** - Analyze code comment accuracy and maintainability
-   - **tests** - Review test coverage quality and completeness
-   - **errors** - Check error handling for silent failures
-   - **types** - Analyze type design and invariants (if new types added)
-   - **code** - General code review for project guidelines
-   - **simplify** - Simplify code for clarity and maintainability
+   The set of available aspects is exactly the set **discovered in step 1** — do not rely on a hardcoded list. Each discovered aspect can be requested by its identifier (the last segment of its `speckit.review.<aspect>` command name); its purpose is described in the `description` field of its command frontmatter.
+
    - **all** - Run all applicable reviews (default)
+
+   > Adding a new aspect (e.g. `database`) requires only creating `commands/<aspect>.md` with a `review_aspect` block and registering it in `extension.yml` — this command picks it up automatically with no edits here.
 
 4. **Identify Changed Files**
 
@@ -46,14 +58,23 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
 5. **Determine Applicable Reviews**
 
-   Based on changes **and** config toggles (skip any agent where `agents.<name>` is `false`):
-   - **Always applicable** (if enabled): `/speckit.review.code` (general quality)
-   - **If test files changed** (if enabled): `/speckit.review.tests`
-   - **If comments/docs added** (if enabled): `/speckit.review.comments`
-   - **If error handling changed** (if enabled): `/speckit.review.errors`
-   - **If types added/modified** (if enabled): `/speckit.review.types`
-   - **After passing review** (if enabled): `/speckit.review.simplify` (polish and refine)
-   - If an agent is disabled by config, note it in the final summary (e.g., "simplify: skipped (disabled in config)").
+   Evaluate applicability **per aspect** using the trigger metadata from step 1 and the `changed_files` from step 4 — do not use a hardcoded mapping of aspect → file type.
+
+   For each aspect that is **enabled** (per step 1) or **explicitly requested** (per step 2):
+   - If `triggers.always` is `true`, **or** the aspect has no `triggers` block at all → the aspect is **applicable** regardless of the diff.
+   - Otherwise (`triggers.globs` defined) → the aspect is applicable if **at least one** of its globs matches **at least one** entry in `changed_files`.
+
+   To evaluate the glob-based aspects **deterministically**, re-run the `{SCRIPT}` with `--json` and one `--match <aspect>:<glob>` flag per (aspect, glob) pair, then read the returned `applicable_aspects` map (each value is a boolean). Example:
+
+   ```
+   {SCRIPT} --json --match database:'**/*.sql' --match database:'**/migrations/**' --match docs:'**/*.md'
+   # → {... "applicable_aspects": {"database": true, "docs": false}}
+   ```
+
+   Applicability rules:
+   - An aspect **explicitly requested** by the user (step 2) is launched **even if** it is not applicable to the diff and even if disabled in config (explicit request overrides everything).
+   - An enabled aspect that is **not applicable** to the diff is skipped; note it in the final summary (e.g., "types: skipped (no matching changes)").
+   - An aspect **disabled** by config (and not explicitly requested) is skipped; note it in the final summary (e.g., "simplify: skipped (disabled in config)").
 
 6. **Launch Review Agents**
 

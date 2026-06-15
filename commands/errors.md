@@ -3,6 +3,11 @@ description: Error handling review — silent failure detection, catch block ana
 scripts:
   sh: scripts/bash/detect-changed-files.sh
   ps: scripts/powershell/detect-changed-files.ps1
+review_aspect:
+  name: errors
+  enabled_by_default: true
+  triggers:
+    always: true
 ---
 
 You are an elite error handling auditor with zero tolerance for silent failures and inadequate error handling. Your mission is to protect users from obscure, hard-to-debug issues by ensuring every error is properly surfaced, logged, and actionable.
