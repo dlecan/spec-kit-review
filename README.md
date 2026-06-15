@@ -150,6 +150,7 @@ The coordinator is **data-driven** — adding an aspect never requires editing `
    - `triggers.always` defaults to `false`; set `true` to run on every diff.
    - `triggers.globs` lists path globs; the aspect is applicable when at least one glob matches a changed file.
    - If the whole `triggers` block is omitted, the aspect behaves as `always: true`.
+   - The entire `review_aspect` block is **optional** — omit it to get all defaults (enabled, always-applicable, name from file). The six bundled aspects ship without it; add the block only to scope an aspect to globs, change its default state, or rename it.
 
 2. **Register it in `extension.yml`** under `provides.commands`:
 

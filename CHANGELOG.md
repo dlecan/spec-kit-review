@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Data-driven aspect discovery: `/speckit.review.run` now derives the set of review aspects from `provides.commands` in `extension.yml` (every `speckit.review.<aspect>` except `run`), so new aspects are picked up without editing `commands/run.md`
-- Declarative per-aspect triggering via a `review_aspect` frontmatter block in each `commands/<aspect>.md` (`name`, `enabled_by_default`, `triggers.always`, `triggers.globs`)
+- Declarative per-aspect triggering via an **optional** `review_aspect` frontmatter block in `commands/<aspect>.md` (`name`, `enabled_by_default`, `triggers.always`, `triggers.globs`); when the block is omitted, an aspect defaults to enabled and always-applicable, so the six bundled aspects ship without it
 - Deterministic glob matching in `detect-changed-files` (bash and PowerShell) via a repeatable `--match <aspect>:<glob>` / `-Match` flag, returning an `applicable_aspects` map in `--json` output; covered by new BATS and Pester tests
 - Documentation for adding a custom review aspect and for the open-map aspect toggles (README, `config-template.yml`)
 

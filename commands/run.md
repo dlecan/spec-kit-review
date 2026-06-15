@@ -21,12 +21,13 @@ Run a comprehensive pull request review using multiple specialized agents, each 
      - Read `provides.commands` and keep every command whose `name` matches `speckit.review.<aspect>`, **excluding** `speckit.review.run` itself.
      - The aspect identifier is the last dotted segment of the command name (e.g. `speckit.review.database` → `database`).
      - `extension.yml` is the **source of authority**: a command must be registered there to be discoverable/invocable.
-   - **Read each aspect's trigger metadata** from the `review_aspect` block in the frontmatter of its command file (the `file` referenced in the manifest, e.g. `commands/<aspect>.md`). Apply these defaults for any missing field:
+   - **Read each aspect's trigger metadata** from the optional `review_aspect` block in the frontmatter of its command file (the `file` referenced in the manifest, e.g. `commands/<aspect>.md`). The block is **opt-in** — only add it to customize an aspect. Apply these defaults for any missing field:
      - `name` → defaults to the command file name without extension.
      - `enabled_by_default` → defaults to `true`.
      - `triggers.always` → defaults to `false`.
      - `triggers.globs` → defaults to an empty list.
      - **If the entire `triggers` block is absent**, treat the aspect as `always: true` (preserves the historical "run all" behavior).
+     - **If the entire `review_aspect` block is absent** (as for the aspects shipped with this extension), all of the above defaults apply: `name` = file name, `enabled_by_default` = `true`, and `always: true`.
    - **Load the config toggle map**: read `.specify/extensions/review/review-config.yml` (if it exists) and extract its `agents:` map. This is an **open map** — any `<aspect>: <bool>` key is accepted, and keys that don't correspond to a discovered aspect are tolerated and ignored.
    - **Determine effective enablement** for each discovered aspect:
      - If the config `agents` map has a key for the aspect, use that boolean.
