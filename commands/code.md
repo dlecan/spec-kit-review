@@ -54,3 +54,14 @@ Group issues by severity (Critical: 90-100, Important: 80-89).
 If no high-confidence issues exist, confirm the code meets standards with a brief summary.
 
 Be thorough but filter aggressively - quality over quantity. Focus on issues that truly matter.
+
+## Aggregation contract
+
+This command may run standalone or be dispatched by `speckit.review.run` (possibly in an isolated sub-context where only this report is returned to the coordinator). To guarantee reliable merging, ALSO present your findings classified into the standard buckets, each with a `[file:line]` reference:
+
+- **Critical** — must fix before merge
+- **Important** — should fix
+- **Suggestions** — nice to have
+- **Strengths** — what's done well
+
+Mapping from this command's output: severity Critical (90-100) → **Critical**; severity Important (80-89) → **Important**; lower-confidence nice-to-haves → **Suggestions**; code that already meets standards well → **Strengths**.

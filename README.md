@@ -63,21 +63,29 @@ Run only specific agents by passing aspect names:
 ```
 /speckit.review.run tests errors      # Only test and error handling analysis
 /speckit.review.run code              # Only code quality review
-/speckit.review.run comments simplify # Only comment analysis and simplification
+/speckit.review.run comments simplify # Only comment analysis and simplification suggestions
 ```
 
 Built-in aspects: `code`, `comments`, `tests`, `errors`, `types`, `simplify` (plus `all`). The coordinator discovers aspects dynamically from the extension manifest, so any custom aspect you add (see [Adding a custom review aspect](#adding-a-custom-review-aspect)) becomes a valid argument automatically.
 
-### Parallel Review
+### Execution: parallelism & isolation
 
-By default agents run sequentially so you can act on each report as it arrives. Add `parallel` to launch all agents simultaneously for faster results:
+Two independent dimensions control **how** a full review runs (they don't change **which** aspects run):
+
+- **mode** — `sequential` (default) runs aspects one at a time so you can act on each report as it arrives; `parallel` launches all applicable aspects at once for faster, all-at-once results.
+- **isolation** — `inline` (default) runs each aspect in the main review context; `subagent` runs each aspect in its own isolated context (when the host supports it) and surfaces **only its report** back, keeping the files it reads out of the main context. This avoids saturating the main context on large PRs. Hosts that don't support isolated sub-tasks fall back to `inline` automatically.
+
+Set defaults in config (see [Execution settings](#execution-settings)) or override per run with CLI keywords. Precedence is **CLI arguments > config > defaults**:
 
 ```
-/speckit.review.run all parallel      # Full review, all agents in parallel
-/speckit.review.run tests errors parallel  # Parallel targeted review
+/speckit.review.run all parallel              # mode = parallel
+/speckit.review.run sequential                # mode = sequential
+/speckit.review.run all parallel isolated     # parallel + isolated sub-contexts
+/speckit.review.run inline                     # force main-context execution
+/speckit.review.run tests errors parallel      # parallel targeted review
 ```
 
-Parallel mode is useful for comprehensive reviews where you want all findings at once rather than incremental feedback.
+Keywords: `parallel` / `sequential` set the mode; `isolated` / `inline` set the isolation. They are recognized as execution modifiers, never as aspect names.
 
 ### Direct Agent Invocation
 
@@ -104,6 +112,8 @@ The consolidated report includes:
 - **Strengths**: What's well-done in the PR
 - **Recommended Action**: Prioritized remediation steps
 
+Every aspect emits its findings into these same buckets (`Critical`, `Important`, `Suggestions`, `Strengths`), so the coordinator merges them mechanically — whether an aspect ran inline or in an isolated sub-context where only its report is returned.
+
 ## Configuration
 
 ### Project Guidelines
@@ -123,6 +133,18 @@ agents:
 - An omitted aspect falls back to its own default (`review_aspect.enabled_by_default`).
 - Unknown keys are tolerated and ignored.
 - Toggles apply only to the full review. A directly-invoked aspect command, or an aspect named explicitly as an argument (e.g. `/speckit.review.run database`), runs regardless of its toggle.
+
+### Execution settings
+
+The optional `execution:` block in the same config file sets the default dispatch behavior (see [Execution: parallelism & isolation](#execution-parallelism--isolation)). Omitting it reproduces the historical behavior (`sequential`, `inline`):
+
+```yaml
+execution:
+  mode: parallel        # sequential (default) | parallel
+  isolation: subagent   # inline (default) | subagent
+```
+
+CLI keywords (`parallel`/`sequential`, `isolated`/`inline`) override these per run.
 
 ### Adding a custom review aspect
 

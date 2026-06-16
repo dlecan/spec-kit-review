@@ -141,3 +141,14 @@ Be aware of any project-specific conventions:
 - Tests should not be fixed by disabling them; errors should not be fixed by bypassing them
 
 Remember: Every silent failure you catch prevents hours of debugging frustration for users and developers. Be thorough, be skeptical, and never let an error slip through unnoticed.
+
+## Aggregation contract
+
+This command may run standalone or be dispatched by `speckit.review.run` (possibly in an isolated sub-context where only this report is returned to the coordinator). To guarantee reliable merging, ALSO present your findings classified into the standard buckets, each with a `[file:line]` reference:
+
+- **Critical** — must fix before merge
+- **Important** — should fix
+- **Suggestions** — nice to have
+- **Strengths** — what's done well
+
+Mapping from this command's output: severity CRITICAL → **Critical**; HIGH → **Important**; MEDIUM → **Suggestions**; error handling that is done well → **Strengths**.
