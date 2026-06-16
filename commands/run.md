@@ -36,6 +36,7 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
 2. **Determine Review Scope**
    - Parse arguments to see if user requested specific review aspects.
+   - **Ignore execution-modifier keywords** (`parallel`, `sequential`, `isolated`, `inline`) when parsing aspects — they control *how* the review runs, not *which* aspects, and are resolved in step 6. They never name an aspect.
    - If specific aspects were requested, run exactly those — config toggles do **not** apply (explicit user request overrides config).
    - Default (no arguments): Run all applicable reviews that are enabled in config.
 
