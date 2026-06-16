@@ -1,5 +1,5 @@
 ---
-description: Comprehensive code review using specialized agents — orchestrates code, comments, tests, errors, types, and simplify agents sequentially.
+description: Comprehensive code review using specialized agents — orchestrates code, comments, tests, errors, types, and simplify aspects with configurable execution (sequential/parallel, inline/isolated).
 scripts:
   sh: scripts/bash/detect-changed-files.sh
   ps: scripts/powershell/detect-changed-files.ps1
@@ -77,25 +77,45 @@ Run a comprehensive pull request review using multiple specialized agents, each 
    - An enabled aspect that is **not applicable** to the diff is skipped; note it in the final summary (e.g., "types: skipped (no matching changes)").
    - An aspect **disabled** by config (and not explicitly requested) is skipped; note it in the final summary (e.g., "simplify: skipped (disabled in config)").
 
-6. **Launch Review Agents**
+6. **Resolve Execution Settings & Dispatch**
 
-   **Sequential approach** (one at a time):
-   - Easier to understand and act on
-   - Each report is complete before next
-   - Good for interactive review
+   This step decides **how** the applicable aspects from step 5 are run. It is
+   independent of **which** aspects run (that was resolved in steps 1–5).
 
-   **Parallel approach** (user can request):
-   - Launch all agents simultaneously
-   - Faster for comprehensive review
-   - Results come back together
+   **a. Resolve execution settings** — precedence is **CLI arguments > config > defaults**:
+   - **Defaults**: `mode = sequential`, `isolation = inline`. These reproduce the historical behavior.
+   - **Config**: read the optional `execution:` block from `.specify/extensions/review/review-config.yml`. Any value present in `execution.mode` / `execution.isolation` overrides the default.
+   - **CLI arguments** (highest precedence): if "$ARGUMENTS" contains any of the keywords below, they override config/defaults. These keywords are **execution modifiers, not aspect identifiers** — strip them from the arguments before resolving the aspect list in step 2, so they are never treated as an aspect name.
+     - `parallel` → `mode = parallel` (existing keyword, preserved)
+     - `sequential` → `mode = sequential`
+     - `isolated` → `isolation = subagent`
+     - `inline` → `isolation = inline`
+
+   **b. Dispatch** each applicable aspect by invoking its `speckit.review.<aspect>` command on the changed files, according to `mode`:
+   - **`sequential`**: run aspects one at a time; each report completes before the next begins. Easier to follow and act on.
+   - **`parallel`**: launch all applicable aspects simultaneously; collect their reports as they return. Faster for a comprehensive review of a large PR.
+
+   **c. Apply `isolation`** to each dispatched aspect:
+   - **`inline`**: run the aspect in the current (main) review context — the historical behavior.
+   - **`subagent`**: if the host supports isolated sub-tasks (the host self-assesses this capability), run each aspect in its **own isolated context** so the files it reads stay out of the main context, and surface **only its structured report** (per the report contract below) back to the main context for merging. If the host does **not** support isolated sub-tasks, **fall back to `inline`** automatically.
+
+   > **Report contract (required for step 7 merging).** Regardless of `mode` or `isolation`, every aspect command MUST emit its findings classified into the standard buckets — **Critical**, **Important**, **Suggestions**, **Strengths** — each with a `[file:line]` reference. Under `subagent` isolation this report is the *only* thing that returns to the main context, so the merge in step 7 depends on it entirely.
+
+   > **Host-agnostic by design.** "Isolated sub-task" is intentionally generic — do **not** assume any specific agent mechanism, and do not hardcode one here. Each host maps `isolation: subagent` onto whatever isolated-execution primitive it provides, or falls back to `inline` when it has none.
 
 7. **Aggregate Results**
 
-   After agents complete, summarize:
+   Merge the per-aspect reports produced in step 6 — whether they ran inline or
+   were surfaced from isolated sub-agents — into one consolidated view. Because
+   every aspect emits the standard buckets (per the report contract in step 6),
+   merging is mechanical: concatenate findings by bucket across aspects.
    - **Critical Issues** (must fix before merge)
    - **Important Issues** (should fix)
    - **Suggestions** (nice to have)
-   - **Positive Observations** (what's good)
+   - **Strengths** (what's good)
+
+   Under `subagent` isolation, work **only** from the returned reports — the file
+   contents the sub-agents read are intentionally not present in the main context.
 
 8. **Provide Action Plan**
 
@@ -138,13 +158,23 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 # Reviews only code comments
 
 /speckit.review.run simplify
-# Simplifies code after passing review
+# Reports simplification suggestions (advisory only — does not modify code)
 ```
 
-**Parallel review:**
+**Execution modifiers** (combine freely; override `execution:` config and defaults):
 ```
 /speckit.review.run all parallel
-# Launches all agents in parallel
+# Launches all aspects in parallel (mode = parallel)
+
+/speckit.review.run sequential
+# Forces one-at-a-time dispatch (mode = sequential)
+
+/speckit.review.run all parallel isolated
+# Parallel + each aspect in its own isolated context, only reports return
+# (mode = parallel, isolation = subagent; falls back to inline if unsupported)
+
+/speckit.review.run inline
+# Forces aspects to run in the main context (isolation = inline)
 ```
 
 ## Agent Descriptions:
@@ -175,10 +205,10 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 - Reviews general code quality
 
 **simplify**:
-- Simplifies complex code
-- Improves clarity and readability
-- Applies project standards
-- Preserves functionality
+- Identifies simplification opportunities (clarity, complexity, redundancy)
+- Reports suggestions against project standards
+- Advisory only — does not modify code
+- Findings feed the standard report buckets like every other aspect
 
 ## Tips:
 

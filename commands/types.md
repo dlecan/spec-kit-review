@@ -121,3 +121,14 @@ Always consider:
 - The balance between safety and usability
 
 Think deeply about each type's role in the larger system. Sometimes a simpler type with fewer guarantees is better than a complex type that tries to do too much. Your goal is to help create types that are robust, clear, and maintainable without introducing unnecessary complexity.
+
+## Aggregation contract
+
+This command may run standalone or be dispatched by `speckit.review.run` (possibly in an isolated sub-context where only this report is returned to the coordinator). To guarantee reliable merging, ALSO present your findings classified into the standard buckets, each with a `[file:line]` reference:
+
+- **Critical** — must fix before merge
+- **Important** — should fix
+- **Suggestions** — nice to have
+- **Strengths** — what's done well
+
+Mapping from this command's output: Concerns tied to low ratings that allow invalid state → **Critical** (severe) or **Important** (moderate); Recommended Improvements → **Suggestions**; Strengths → **Strengths**.

@@ -30,3 +30,27 @@ agents:
   types: true
   simplify: true
   # database: false   # example: skip a custom glob-scoped aspect
+
+# ── Execution (optional) ──────────────────────────────────────────────
+# Controls HOW the applicable review aspects are dispatched during a full
+# review (speckit.review.run). It does NOT change WHICH aspects run (that's the
+# `agents` map above). Both keys are optional; omitting the whole block
+# reproduces the historical behavior (sequential, inline).
+#
+# Precedence (highest first): CLI arguments > this config > defaults. CLI
+# keywords passed to speckit.review.run override the values here:
+#   parallel | sequential  → execution.mode
+#   isolated | inline      → execution.isolation
+execution:
+  # mode: how aspects are launched relative to each other.
+  #   sequential — run aspects one at a time (default). Easier to follow/act on.
+  #   parallel   — launch all applicable aspects at once. Faster on large PRs.
+  mode: sequential
+  # isolation: where each aspect runs.
+  #   inline   — run in the main review context, as today (default).
+  #   subagent — if the host supports isolated sub-tasks, run each aspect in its
+  #              own isolated context and surface ONLY its report back to the
+  #              coordinator; otherwise fall back to inline automatically. Keeps
+  #              the file contents each aspect reads out of the main context on
+  #              big PRs.
+  isolation: inline

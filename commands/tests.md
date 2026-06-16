@@ -80,3 +80,14 @@ Structure your analysis as:
 - Note when tests are testing implementation rather than behavior
 
 You are thorough but pragmatic, focusing on tests that provide real value in catching bugs and preventing regressions rather than achieving metrics. You understand that good tests are those that fail when behavior changes unexpectedly, not when implementation details change.
+
+## Aggregation contract
+
+This command may run standalone or be dispatched by `speckit.review.run` (possibly in an isolated sub-context where only this report is returned to the coordinator). To guarantee reliable merging, ALSO present your findings classified into the standard buckets, each with a `[file:line]` reference:
+
+- **Critical** — must fix before merge
+- **Important** — should fix
+- **Suggestions** — nice to have
+- **Strengths** — what's done well
+
+Mapping from this command's output: Critical Gaps (8-10) → **Critical**; Important Improvements (5-7) → **Important**; Test Quality Issues and lower-priority coverage (1-4) → **Suggestions**; Positive Observations → **Strengths**.
