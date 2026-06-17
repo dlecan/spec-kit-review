@@ -18,8 +18,8 @@ Run a comprehensive pull request review using multiple specialized agents, each 
    This step is **data-driven** — never hardcode the list of aspects. Build it at runtime:
 
    - **Discover aspects** from the extension manifest `extension.yml`:
-     - Read `provides.commands` and keep every command whose `name` matches `speckit.review.<aspect>`, **excluding** `speckit.review.run` itself.
-     - The aspect identifier is the last dotted segment of the command name (e.g. `speckit.review.database` → `database`).
+     - Read `provides.commands` and keep every command whose `name` matches `speckit.reviewnext.<aspect>`, **excluding** `speckit.reviewnext.run` itself.
+     - The aspect identifier is the last dotted segment of the command name (e.g. `speckit.reviewnext.database` → `database`).
      - `extension.yml` is the **source of authority**: a command must be registered there to be discoverable/invocable.
    - **Read each aspect's trigger metadata** from the optional `review_aspect` block in the frontmatter of its command file (the `file` referenced in the manifest, e.g. `commands/<aspect>.md`). The block is **opt-in** — only add it to customize an aspect. Apply these defaults for any missing field:
      - `name` → defaults to the command file name without extension.
@@ -28,7 +28,7 @@ Run a comprehensive pull request review using multiple specialized agents, each 
      - `triggers.globs` → defaults to an empty list.
      - **If the entire `triggers` block is absent**, treat the aspect as `always: true` (preserves the historical "run all" behavior).
      - **If the entire `review_aspect` block is absent** (as for the aspects shipped with this extension), all of the above defaults apply: `name` = file name, `enabled_by_default` = `true`, and `always: true`.
-   - **Load the config toggle map**: read `.specify/extensions/review/review-config.yml` (if it exists) and extract its `agents:` map. This is an **open map** — any `<aspect>: <bool>` key is accepted, and keys that don't correspond to a discovered aspect are tolerated and ignored.
+   - **Load the config toggle map**: read `.specify/extensions/reviewnext/review-config.yml` (if it exists) and extract its `agents:` map. This is an **open map** — any `<aspect>: <bool>` key is accepted, and keys that don't correspond to a discovered aspect are tolerated and ignored.
    - **Determine effective enablement** for each discovered aspect:
      - If the config `agents` map has a key for the aspect, use that boolean.
      - Otherwise, use the aspect's `enabled_by_default` from its frontmatter.
@@ -42,7 +42,7 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
 3. **Available Review Aspects:**
 
-   The set of available aspects is exactly the set **discovered in step 1** — do not rely on a hardcoded list. Each discovered aspect can be requested by its identifier (the last segment of its `speckit.review.<aspect>` command name); its purpose is described in the `description` field of its command frontmatter.
+   The set of available aspects is exactly the set **discovered in step 1** — do not rely on a hardcoded list. Each discovered aspect can be requested by its identifier (the last segment of its `speckit.reviewnext.<aspect>` command name); its purpose is described in the `description` field of its command frontmatter.
 
    - **all** - Run all applicable reviews (default)
 
@@ -85,14 +85,14 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
    **a. Resolve execution settings** — precedence is **CLI arguments > config > defaults**:
    - **Defaults**: `mode = sequential`, `isolation = inline`. These reproduce the historical behavior.
-   - **Config**: read the optional `execution:` block from `.specify/extensions/review/review-config.yml`. Any value present in `execution.mode` / `execution.isolation` overrides the default.
+   - **Config**: read the optional `execution:` block from `.specify/extensions/reviewnext/review-config.yml`. Any value present in `execution.mode` / `execution.isolation` overrides the default.
    - **CLI arguments** (highest precedence): if "$ARGUMENTS" contains any of the keywords below, they override config/defaults. These keywords are **execution modifiers, not aspect identifiers** — strip them from the arguments before resolving the aspect list in step 2, so they are never treated as an aspect name.
      - `parallel` → `mode = parallel` (existing keyword, preserved)
      - `sequential` → `mode = sequential`
      - `isolated` → `isolation = subagent`
      - `inline` → `isolation = inline`
 
-   **b. Dispatch** each applicable aspect by invoking its `speckit.review.<aspect>` command on the changed files, according to `mode`:
+   **b. Dispatch** each applicable aspect by invoking its `speckit.reviewnext.<aspect>` command on the changed files, according to `mode`:
    - **`sequential`**: run aspects one at a time; each report completes before the next begins. Easier to follow and act on.
    - **`parallel`**: launch all applicable aspects simultaneously; collect their reports as they return. Faster for a comprehensive review of a large PR.
 
@@ -147,34 +147,34 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 
 **Full review (default):**
 ```
-/speckit.review.run
+/speckit.reviewnext.run
 ```
 
 **Specific aspects:**
 ```
-/speckit.review.run tests errors
+/speckit.reviewnext.run tests errors
 # Reviews only test coverage and error handling
 
-/speckit.review.run comments
+/speckit.reviewnext.run comments
 # Reviews only code comments
 
-/speckit.review.run simplify
+/speckit.reviewnext.run simplify
 # Reports simplification suggestions (advisory only — does not modify code)
 ```
 
 **Execution modifiers** (combine freely; override `execution:` config and defaults):
 ```
-/speckit.review.run all parallel
+/speckit.reviewnext.run all parallel
 # Launches all aspects in parallel (mode = parallel)
 
-/speckit.review.run sequential
+/speckit.reviewnext.run sequential
 # Forces one-at-a-time dispatch (mode = sequential)
 
-/speckit.review.run all parallel isolated
+/speckit.reviewnext.run all parallel isolated
 # Parallel + each aspect in its own isolated context, only reports return
 # (mode = parallel, isolation = subagent; falls back to inline if unsupported)
 
-/speckit.review.run inline
+/speckit.reviewnext.run inline
 # Forces aspects to run in the main context (isolation = inline)
 ```
 

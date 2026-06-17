@@ -1,14 +1,14 @@
 schema_version: "1.0"
 
 extension:
-  id: "review"
-  name: "Review Extension"
+  id: "reviewnext"
+  name: "Review Extension (fork reviewnext)"
   version: "1.0.1"
   description: "Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification."
   author: "ismaelJimenez"
-  repository: "https://github.com/ismaelJimenez/spec-kit-review"
+  repository: "https://github.com/dlecan/spec-kit-review"
   license: "MIT"
-  homepage: "https://github.com/ismaelJimenez/spec-kit-review"
+  homepage: "https://github.com/dlecan/spec-kit-review"
 
 requires:
   speckit_version: ">=0.1.0"
@@ -33,35 +33,35 @@ provides:
 
   # provides.commands is the source of authority for aspect discovery.
   # The coordinator (commands/run.md) derives the set of review aspects from
-  # every "speckit.review.<aspect>" entry below (excluding "run"). Registering a
+  # every "speckit.reviewnext.<aspect>" entry below (excluding "run"). Registering a
   # new aspect here — plus a commands/<aspect>.md with a `review_aspect` block —
   # is all that is needed for it to be picked up; run.md never needs editing.
   commands:
-    - name: "speckit.review.run"
+    - name: "speckit.reviewnext.run"
       file: "commands/run.md"
       description: "Comprehensive code review using specialized agents"
-    - name: "speckit.review.code"
+    - name: "speckit.reviewnext.code"
       file: "commands/code.md"
       description: "General code quality review — project guideline compliance, bug detection, code quality"
-    - name: "speckit.review.comments"
+    - name: "speckit.reviewnext.comments"
       file: "commands/comments.md"
       description: "Code comment accuracy verification, documentation completeness, comment rot detection"
-    - name: "speckit.review.tests"
+    - name: "speckit.reviewnext.tests"
       file: "commands/tests.md"
       description: "Test coverage quality analysis — behavioral coverage, critical gap identification, test resilience evaluation"
-    - name: "speckit.review.errors"
+    - name: "speckit.reviewnext.errors"
       file: "commands/errors.md"
       description: "Error handling review — silent failure detection, catch block analysis, error logging"
-    - name: "speckit.review.types"
+    - name: "speckit.reviewnext.types"
       file: "commands/types.md"
       description: "Type design analysis — encapsulation, invariant expression, usefulness, and enforcement"
-    - name: "speckit.review.simplify"
+    - name: "speckit.reviewnext.simplify"
       file: "commands/simplify.md"
       description: "Code simplification suggestions — clarity, unnecessary complexity, redundant abstractions"
 
 hooks:
   after_implement:
-    command: "speckit.review.run"
+    command: "speckit.reviewnext.run"
     optional: true
     prompt: "Run PR review on implemented changes?"
     description: "Comprehensive review after implementation"

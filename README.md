@@ -4,33 +4,34 @@ Post-implementation code review with specialized agents for code quality, commen
 
 ## Features
 
-- **Coordinator** (`/speckit.review.run`): Orchestrates all agents, produces a consolidated report
-- **Code Reviewer** (`/speckit.review.code`): Project guideline compliance, bug detection, code quality
-- **Comment Analyzer** (`/speckit.review.comments`): Comment accuracy, documentation completeness, comment rot
-- **Test Analyzer** (`/speckit.review.tests`): Behavioral coverage, critical gap identification, test resilience
-- **Error Handling Reviewer** (`/speckit.review.errors`): Silent failure detection, catch block analysis, error logging
-- **Type Design Analyzer** (`/speckit.review.types`): Encapsulation, invariant expression, usefulness, and enforcement
-- **Code Simplifier** (`/speckit.review.simplify`): Clarity analysis, unnecessary complexity, redundant abstractions
+- **Coordinator** (`/speckit.reviewnext.run`): Orchestrates all agents, produces a consolidated report
+- **Code Reviewer** (`/speckit.reviewnext.code`): Project guideline compliance, bug detection, code quality
+- **Comment Analyzer** (`/speckit.reviewnext.comments`): Comment accuracy, documentation completeness, comment rot
+- **Test Analyzer** (`/speckit.reviewnext.tests`): Behavioral coverage, critical gap identification, test resilience
+- **Error Handling Reviewer** (`/speckit.reviewnext.errors`): Silent failure detection, catch block analysis, error logging
+- **Type Design Analyzer** (`/speckit.reviewnext.types`): Encapsulation, invariant expression, usefulness, and enforcement
+- **Code Simplifier** (`/speckit.reviewnext.simplify`): Clarity analysis, unnecessary complexity, redundant abstractions
 
 ## Installation
 
+This is a fork published under a distinct namespace (`reviewnext`) so it can be
+installed **alongside** the upstream `review` extension in the same project for
+testing.
+
 ```bash
-# From community catalog
-specify extension add review
-
-# Or from repository directly
-specify extension add review --from https://github.com/ismaelJimenez/spec-kit-review/archive/refs/tags/v1.0.1.zip
-
-# Local development
+# Local development (recommended for this fork)
 specify extension add --dev /path/to/spec-kit-review
+
+# Or from the fork repository directly
+specify extension add reviewnext --from https://github.com/dlecan/spec-kit-review/archive/refs/heads/main.zip
 ```
 
 Verify installation:
 
 ```bash
 specify extension list
-# Should show:
-#  ✓ Review Extension (v1.0.1)
+# Should show (alongside the upstream "review" extension, if installed):
+#  ✓ Review Extension (fork reviewnext) (v1.0.1)
 #     Post-implementation comprehensive code review with specialized agents for code quality, comments, tests, error handling, type design, and simplification.
 #     Commands: 7 | Hooks: 1 | Status: Enabled
 ```
@@ -42,7 +43,7 @@ specify extension list
 Run all specialized agents against your changes and get a consolidated report:
 
 ```
-/speckit.review.run
+/speckit.reviewnext.run
 ```
 
 All commands (coordinator and individual agents) use the built-in `detect-changed-files` script to automatically identify what to review when no files are specified:
@@ -52,8 +53,8 @@ All commands (coordinator and individual agents) use the built-in `detect-change
 You can skip the script entirely by telling the agent what to review:
 
 ```
-/speckit.review.run only staged changes
-/speckit.review.run only files in src/utils/
+/speckit.reviewnext.run only staged changes
+/speckit.reviewnext.run only files in src/utils/
 ```
 
 ### Targeted Review
@@ -61,9 +62,9 @@ You can skip the script entirely by telling the agent what to review:
 Run only specific agents by passing aspect names:
 
 ```
-/speckit.review.run tests errors      # Only test and error handling analysis
-/speckit.review.run code              # Only code quality review
-/speckit.review.run comments simplify # Only comment analysis and simplification suggestions
+/speckit.reviewnext.run tests errors      # Only test and error handling analysis
+/speckit.reviewnext.run code              # Only code quality review
+/speckit.reviewnext.run comments simplify # Only comment analysis and simplification suggestions
 ```
 
 Built-in aspects: `code`, `comments`, `tests`, `errors`, `types`, `simplify` (plus `all`). The coordinator discovers aspects dynamically from the extension manifest, so any custom aspect you add (see [Adding a custom review aspect](#adding-a-custom-review-aspect)) becomes a valid argument automatically.
@@ -78,11 +79,11 @@ Two independent dimensions control **how** a full review runs (they don't change
 Set defaults in config (see [Execution settings](#execution-settings)) or override per run with CLI keywords. Precedence is **CLI arguments > config > defaults**:
 
 ```
-/speckit.review.run all parallel              # mode = parallel
-/speckit.review.run sequential                # mode = sequential
-/speckit.review.run all parallel isolated     # parallel + isolated sub-contexts
-/speckit.review.run inline                     # force main-context execution
-/speckit.review.run tests errors parallel      # parallel targeted review
+/speckit.reviewnext.run all parallel              # mode = parallel
+/speckit.reviewnext.run sequential                # mode = sequential
+/speckit.reviewnext.run all parallel isolated     # parallel + isolated sub-contexts
+/speckit.reviewnext.run inline                     # force main-context execution
+/speckit.reviewnext.run tests errors parallel      # parallel targeted review
 ```
 
 Keywords: `parallel` / `sequential` set the mode; `isolated` / `inline` set the isolation. They are recognized as execution modifiers, never as aspect names.
@@ -92,12 +93,12 @@ Keywords: `parallel` / `sequential` set the mode; `isolated` / `inline` set the 
 Run any agent directly for focused, deep analysis:
 
 ```
-/speckit.review.code       # Code quality review
-/speckit.review.comments   # Comment accuracy analysis
-/speckit.review.tests      # Test coverage analysis
-/speckit.review.errors     # Error handling review
-/speckit.review.types      # Type design analysis
-/speckit.review.simplify   # Code simplification suggestions
+/speckit.reviewnext.code       # Code quality review
+/speckit.reviewnext.comments   # Comment accuracy analysis
+/speckit.reviewnext.tests      # Test coverage analysis
+/speckit.reviewnext.errors     # Error handling review
+/speckit.reviewnext.types      # Type design analysis
+/speckit.reviewnext.simplify   # Code simplification suggestions
 ```
 
 Each agent auto-detects changed files independently when invoked directly.
@@ -122,7 +123,7 @@ If project-specific guidelines exist (`.specify/memory/constitution.md`, `CLAUDE
 
 ### Aspect Toggles
 
-Copy [`config-template.yml`](config-template.yml) to `.specify/extensions/review/review-config.yml` to control which aspects run during a full `/speckit.review.run`. The `agents:` block is an **open map** — any `<aspect>: <bool>` key is accepted:
+Copy [`config-template.yml`](config-template.yml) to `.specify/extensions/reviewnext/review-config.yml` to control which aspects run during a full `/speckit.reviewnext.run`. The `agents:` block is an **open map** — any `<aspect>: <bool>` key is accepted:
 
 ```yaml
 agents:
@@ -132,7 +133,7 @@ agents:
 
 - An omitted aspect falls back to its own default (`review_aspect.enabled_by_default`).
 - Unknown keys are tolerated and ignored.
-- Toggles apply only to the full review. A directly-invoked aspect command, or an aspect named explicitly as an argument (e.g. `/speckit.review.run database`), runs regardless of its toggle.
+- Toggles apply only to the full review. A directly-invoked aspect command, or an aspect named explicitly as an argument (e.g. `/speckit.reviewnext.run database`), runs regardless of its toggle.
 
 ### Execution settings
 
@@ -177,12 +178,12 @@ The coordinator is **data-driven** — adding an aspect never requires editing `
 2. **Register it in `extension.yml`** under `provides.commands`:
 
    ```yaml
-   - name: "speckit.review.database"
+   - name: "speckit.reviewnext.database"
      file: "commands/database.md"
      description: "Database review — schema/migration safety, indexing, query patterns"
    ```
 
-That's it — `/speckit.review.run` now discovers, toggles, and triggers the new aspect automatically.
+That's it — `/speckit.reviewnext.run` now discovers, toggles, and triggers the new aspect automatically.
 
 **Glob semantics** (matched deterministically by `detect-changed-files`): `**/` matches zero or more path segments, `**` matches any characters including `/`, `*` matches within a single path segment, and `?` matches a single non-`/` character.
 
@@ -193,15 +194,15 @@ That's it — `/speckit.review.run` now discovers, toggles, and triggers the new
 
 ## Token Usage
 
-> **Heads up:** A full coordinated review (`/speckit.review.run`) dispatches 6 specialized agents, each of which reads the changed files independently. This can be token-intensive on larger PRs. To reduce costs, run targeted reviews (`/speckit.review.run code errors`) instead of the full suite.
+> **Heads up:** A full coordinated review (`/speckit.reviewnext.run`) dispatches 6 specialized agents, each of which reads the changed files independently. This can be token-intensive on larger PRs. To reduce costs, run targeted reviews (`/speckit.reviewnext.run code errors`) instead of the full suite.
 
 ## Recommended Workflow
 
 ```
 1. Implement changes:       /speckit.implement
-2. Run full review:         /speckit.review.run
+2. Run full review:         /speckit.reviewnext.run
 3. Fix critical issues
-4. Re-run targeted review:  /speckit.review.run code errors
+4. Re-run targeted review:  /speckit.reviewnext.run code errors
 5. Verify fixes resolved
 6. Create PR
 ```
@@ -213,7 +214,7 @@ If you also use the [Verify Extension](https://github.com/ismaelJimenez/spec-kit
 ```
 1. Implement changes:       /speckit.implement
 2. Verify spec alignment:   /speckit.verify.run
-3. Run PR review:           /speckit.review.run
+3. Run PR review:           /speckit.reviewnext.run
 4. Fix issues and iterate
 ```
 
@@ -227,11 +228,11 @@ The verify extension validates that your implementation matches specification ar
 
 1. Check extension is installed: `specify extension list`
 2. Restart AI agent
-3. Reinstall extension: `specify extension add review`
+3. Reinstall extension: `specify extension add --dev /path/to/spec-kit-review`
 
 ### Issue: `Validation Error: Invalid alias 'speckit.review'`
 
-**Solution:** Upgrade to v1.0.1 or later and invoke the coordinator with `/speckit.review.run`. Spec Kit now enforces three-segment alias names, so `/speckit.review` is no longer accepted by the validator.
+**Solution:** Upgrade to v1.0.1 or later and invoke the coordinator with `/speckit.reviewnext.run`. Spec Kit now enforces three-segment alias names, so `/speckit.review` is no longer accepted by the validator.
 
 ### Issue: "Not a git repository" error
 
