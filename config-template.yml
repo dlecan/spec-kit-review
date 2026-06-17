@@ -1,23 +1,23 @@
 # Review Extension Configuration
 #
-# Copy this file to your project as .specify/extensions/review/review-config.yml
+# Copy this file to your project as .specify/extensions/reviewnext/review-config.yml
 # and adjust settings as needed. All settings are optional — defaults apply
 # when omitted.
 
 # ── Agent Toggles (open map) ──────────────────────────────────────────
-# Control which review aspects run during a full review (speckit.review.run).
+# Control which review aspects run during a full review (speckit.reviewnext.run).
 #
 # This is an OPEN MAP: any `<aspect>: <bool>` key is accepted, where <aspect>
-# is the last segment of a registered `speckit.review.<aspect>` command.
+# is the last segment of a registered `speckit.reviewnext.<aspect>` command.
 #   • Set an aspect to `false` to skip it during a full review.
 #   • Set it to `true` to force it on.
 #   • OMIT an aspect entirely to fall back to that aspect's own default
 #     (`review_aspect.enabled_by_default` in its command frontmatter).
 #   • Unknown keys (no matching aspect) are tolerated and ignored.
 #
-# Toggles only affect speckit.review.run. Direct aspect commands (e.g.
-# speckit.review.errors) always run regardless of this setting, and an aspect
-# requested explicitly as an argument (e.g. `speckit.review.run database`)
+# Toggles only affect speckit.reviewnext.run. Direct aspect commands (e.g.
+# speckit.reviewnext.errors) always run regardless of this setting, and an aspect
+# requested explicitly as an argument (e.g. `speckit.reviewnext.run database`)
 # overrides its toggle here.
 #
 # The keys below mirror the aspects shipped with the extension. Add your own
@@ -33,12 +33,12 @@ agents:
 
 # ── Execution (optional) ──────────────────────────────────────────────
 # Controls HOW the applicable review aspects are dispatched during a full
-# review (speckit.review.run). It does NOT change WHICH aspects run (that's the
+# review (speckit.reviewnext.run). It does NOT change WHICH aspects run (that's the
 # `agents` map above). Both keys are optional; omitting the whole block
 # reproduces the historical behavior (sequential, inline).
 #
 # Precedence (highest first): CLI arguments > this config > defaults. CLI
-# keywords passed to speckit.review.run override the values here:
+# keywords passed to speckit.reviewnext.run override the values here:
 #   parallel | sequential  → execution.mode
 #   isolated | inline      → execution.isolation
 execution:

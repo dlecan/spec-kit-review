@@ -86,7 +86,7 @@ IMPORTANT: You analyze and provide feedback only. Do not modify code or comments
 
 ## Aggregation contract
 
-This command may run standalone or be dispatched by `speckit.review.run` (possibly in an isolated sub-context where only this report is returned to the coordinator). To guarantee reliable merging, ALSO present your findings classified into the standard buckets, each with a `[file:line]` reference:
+This command may run standalone or be dispatched by `speckit.reviewnext.run` (possibly in an isolated sub-context where only this report is returned to the coordinator). To guarantee reliable merging, ALSO present your findings classified into the standard buckets, each with a `[file:line]` reference:
 
 - **Critical** — must fix before merge
 - **Important** — should fix
